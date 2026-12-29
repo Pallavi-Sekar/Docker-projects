@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>My Weather App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <h1>Weather Application</h1>
+
+    <input
+        type="text"
+        id="city"
+        value="Halifax"
+        placeholder="Enter city name"
+    >
+
+    <button onclick="getWeather()">
+        Get Weather
+    </button>
+
+    <div id="result"></div>
+
+    <script>
+        async function getWeather() {
+
+            const city = document.getElementById("city").value;
+
+            const result = document.getElementById("result");
+
+            result.innerHTML = "Loading...";
+
+            try {
+
+                const response = await fetch(
+                    `/api/weather?city=${encodeURIComponent(city)}`
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error);
+                }
+
+                result.innerHTML = `
+                    <h2>${data.city}, ${data.country}</h2>
+                    <h1>${data.temperature} &deg;C</h1>
+                    <p>Feels like: ${data.feelsLike} &deg;C</p>
+                    <p>Humidity: ${data.humidity}%</p>
+                    <p>Wind speed: ${data.windSpeed} km/h</p>
+                    <p>Weather code: ${data.weatherCode}</p>
+                `;
+
+            } catch (error) {
+
+                result.innerHTML = error.message;
+
+            }
+        }
+    </script>
+
+</body>
+</html>
